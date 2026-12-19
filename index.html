@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="Tracker postępu w Call of Duty Warzone (Resurgence Casual): Battle Pass, kamuflaże broni i lista DMZ. Dane zapisywane tylko lokalnie.">
+<title>Warzone · Resurgence Casual — tracker postępu</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #0b0e13;
+    --panel: #141a22;
+    --panel-2: #1b2432;
+    --border: #28334a;
+    --text: #e8edf4;
+    --muted: #96a2b6;
+    --accent: #f2a33c;
+    --accent-hover: #ffb85a;
+    --accent-ink: #1a1208;
+    --ok: #3ddc84;
+    --warn: #f5c451;
+    --skip: #98a4b8;
+    --danger: #f26d6d;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    padding: 0 16px 40px;
+  }
+  .wrap { max-width: 1040px; margin: 0 auto; }
+
+  header.top { padding: 24px 0 16px; }
+  h1 { margin: 0; font-size: 1.6rem; letter-spacing: .2px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .tag {
+    font-size: .75rem; font-weight: 700; letter-spacing: .4px; text-transform: uppercase;
+    color: var(--accent); border: 1px solid var(--accent); border-radius: 6px; padding: 3px 8px;
+  }
+  .sub { margin: 6px 0 0; color: var(--muted); font-size: .95rem; }
+  .sub .warn { color: var(--warn); }
+
+  .grid { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); }
+  @media (min-width: 900px) {
+    .grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
+    .span2 { grid-column: 1 / -1; }
+  }
+  .panel {
+    background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 18px 18px 20px;
+  }
+  h2 { margin: 0 0 14px; font-size: 1.2rem; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  h3 { margin: 0 0 10px; font-size: 1rem; }
+  .count {
+    font-size: .82rem; font-weight: 600; color: var(--muted); background: var(--panel-2);
+    border: 1px solid var(--border); padding: 2px 10px; border-radius: 999px;
+  }
+  .muted { color: var(--muted); }
+  .small { font-size: .9rem; }
+
+  /* ---- pola formularzy ---- */
+  input:not([type=checkbox]), select, textarea {
+    width: 100%; font: inherit; color: var(--text); background: var(--panel-2);
+    border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; min-height: 44px;
+  }
+  input::placeholder, textarea::placeholder { color: #66738a; }
+  input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-visible {
+    outline: 2px solid var(--accent); outline-offset: 2px;
+  }
+  input[type=number]::-webkit-outer-spin-button, input[type=number]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  input[type=number] { -moz-appearance: textfield; appearance: textfield; }
+  textarea { resize: vertical; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 1rem; line-height: 1.45; min-height: 170px; }
+  label { font-weight: 600; font-size: .93rem; }
+
+  .btn {
+    font: inherit; font-weight: 600; color: var(--text); background: var(--panel-2);
+    border: 1px solid var(--border); border-radius: 10px; padding: 10px 16px; min-height: 44px;
+    cursor: pointer; transition: background .15s, border-color .15s;
+  }
+  .btn:hover { background: #232e40; border-color: #3a4862; }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+  .btn.primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+  .btn.ghost { background: transparent; }
+  .btn.small { min-height: 36px; padding: 6px 12px; font-size: .88rem; }
+  .btn.danger { color: var(--danger); }
+  .btn.danger:hover { border-color: var(--danger); background: rgba(242, 109, 109, .12); }
+  .icon-btn {
+    flex: none; width: 40px; height: 40px; border-radius: 10px; border: 1px solid transparent;
+    background: transparent; color: var(--muted); font-size: 1.3rem; line-height: 1; cursor: pointer;
+  }
+  .icon-btn:hover { color: var(--danger); background: rgba(242, 109, 109, .12); }
+
+  /* ---- Battle Pass ---- */
+  .fields { display: grid; gap: 14px 18px; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: end; margin-bottom: 18px; }
+  @media (min-width: 720px) { .fields { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1.3fr); } }
+  .field { display: flex; flex-direction: column; gap: 6px; }
+  .stepper { display: grid; grid-template-columns: 44px 1fr 44px; gap: 6px; }
+  .stepper input { text-align: center; font-weight: 700; font-size: 1.15rem; padding: 8px 4px; }
+  .stepper .btn { padding: 0; font-size: 1.45rem; line-height: 1; }
+  .check { display: flex; align-items: center; gap: 10px; cursor: pointer; align-self: center; }
+  input[type=checkbox] { width: 22px; height: 22px; margin: 0; accent-color: var(--ok); flex: none; }
+
+  .bar { height: 14px; background: var(--panel-2); border: 1px solid var(--border); border-radius: 999px; overflow: hidden; }
+  .bar.thin { height: 8px; margin-bottom: 12px; }
+  .bar-fill { height: 100%; width: 0; background: linear-gradient(90deg, #f2a33c, #ffd08a); border-radius: inherit; transition: width .4s ease; }
+  .bar-fill.ok { background: linear-gradient(90deg, #2fb96d, #6cf0a8); }
+  @media (prefers-reduced-motion: reduce) { .bar-fill { transition: none; } }
+  .row-between { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 8px; }
+
+  .notice {
+    background: var(--panel-2); border: 1px solid var(--border); border-left: 4px solid var(--accent);
+    border-radius: 10px; padding: 12px 14px; margin: 0 0 12px;
+  }
+  .notice:last-child { margin-bottom: 0; }
+  .notice.ok { border-left-color: var(--ok); }
+  .notice.warn { border-left-color: var(--warn); }
+  #storageWarn { margin-top: 16px; }
+  .rate { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+  .rate-num { font-size: 2rem; font-weight: 800; line-height: 1.1; letter-spacing: -.5px; }
+  .rate-unit { color: var(--muted); font-weight: 600; }
+  .rate-detail { color: var(--muted); font-size: .93rem; margin-top: 4px; }
+
+  /* ---- listy ---- */
+  .list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+  .row {
+    display: flex; align-items: center; gap: 8px 10px; flex-wrap: wrap;
+    background: var(--panel-2); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px;
+  }
+  .row.editing { border-color: var(--accent); }
+  .row-main { flex: 1 1 130px; min-width: 0; }
+  .row-title { font-weight: 600; overflow-wrap: anywhere; }
+  .row-sub { color: var(--muted); font-size: .93rem; overflow-wrap: anywhere; }
+  .row-actions { display: flex; gap: 8px; margin-left: auto; }
+  .badge { white-space: nowrap; padding: 3px 10px; border-radius: 999px; font-size: .8rem; font-weight: 700; }
+  .badge.s-done { background: rgba(61, 220, 132, .14); color: var(--ok); }
+  .badge.s-progress { background: rgba(245, 196, 81, .14); color: var(--warn); }
+  .badge.s-skipped { background: rgba(152, 164, 184, .16); color: var(--skip); }
+
+  .check-row {
+    display: flex; align-items: center; gap: 6px;
+    background: var(--panel-2); border: 1px solid var(--border); border-radius: 12px; padding: 4px 6px 4px 12px;
+  }
+  .check-row .check { flex: 1; padding: 8px 0; min-height: 44px; align-self: stretch; }
+  .check-row.done .check span { color: var(--muted); text-decoration: line-through; }
+  .empty { margin: 0; padding: 10px 4px; }
+
+  /* ---- kamuflaże: formularz i filtry ---- */
+  #camoForm { background: var(--panel-2); border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
+  #camoForm.editing { border-color: var(--accent); }
+  .stack { display: flex; flex-direction: column; gap: 10px; }
+  .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .form-title { font-weight: 700; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; }
+  .chip {
+    font: inherit; font-size: .85rem; font-weight: 600; color: var(--muted); background: var(--panel-2);
+    border: 1px solid var(--border); border-radius: 999px; padding: 6px 12px; cursor: pointer;
+  }
+  .chip:hover { color: var(--text); border-color: #3a4862; }
+  .chip[aria-pressed=true] { color: var(--accent-ink); background: var(--accent); border-color: var(--accent); }
+
+  .inline-form { display: flex; gap: 8px; margin-top: 10px; }
+  .inline-form input { flex: 1; min-width: 0; }
+
+  /* ---- dane ---- */
+  .data-grid { display: grid; gap: 20px; grid-template-columns: minmax(0, 1fr); }
+  @media (min-width: 760px) { .data-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+  .status { min-height: 1.5em; margin: 14px 0 0; font-weight: 600; }
+  .status.ok { color: var(--ok); }
+  .status.warn { color: var(--warn); }
+  .status.err { color: var(--danger); }
+
+  footer.foot { margin-top: 28px; text-align: center; color: var(--muted); font-size: .88rem; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1>Warzone <span class="tag">Resurgence Casual</span></h1>
+    <p class="sub">Tracker postępu · <span id="saveIndicator">zapis lokalny</span></p>
+  </header>
+
+  <div id="storageWarn" class="notice warn" hidden>
+    Ta przeglądarka blokuje zapis lokalny (localStorage). Zmiany znikną po zamknięciu karty —
+    użyj eksportu JSON, żeby ich nie stracić.
+  </div>
+
+  <main class="grid">
+
+    <section class="panel span2" aria-labelledby="bpTitle">
+      <h2 id="bpTitle">Battle Pass <span class="count" id="bpCount">61 / 100</span></h2>
+      <div class="fields">
+        <div class="field">
+          <label for="bpLevel">Obecny poziom</label>
+          <div class="stepper">
+            <button type="button" class="btn step" data-delta="-1" aria-label="Poziom niżej">−</button>
+            <input id="bpLevel" type="number" min="0" max="100" inputmode="numeric" value="61">
+            <button type="button" class="btn step" data-delta="1" aria-label="Poziom wyżej">+</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="bpEnd">Koniec sezonu</label>
+          <input id="bpEnd" type="date">
+        </div>
+        <div class="field" id="thresholdField">
+          <label for="bpThreshold">Próg zakupu passu</label>
+          <input id="bpThreshold" type="number" min="0" max="100" inputmode="numeric" value="85">
+        </div>
+        <label class="check"><input type="checkbox" id="bpBought"> <span>Pass już kupiony</span></label>
+      </div>
+
+      <div class="bar" id="bpBar" role="progressbar" aria-label="Postęp Battle Pass" aria-valuemin="0" aria-valuemax="100" aria-valuenow="61">
+        <div class="bar-fill" id="bpBarFill"></div>
+      </div>
+      <div class="row-between muted small"><span id="bpLeft"></span><span id="bpPct"></span></div>
+
+      <div class="notice" id="bpRate"></div>
+      <div class="notice" id="bpHint"></div>
+    </section>
+
+    <section class="panel" aria-labelledby="camoTitle">
+      <h2 id="camoTitle">Kamuflaże broni <span class="count" id="camoSummary"></span></h2>
+      <form id="camoForm" class="stack" autocomplete="off">
+        <div class="form-title" id="camoFormTitle">Dodaj kamuflaż</div>
+        <input id="camoWeapon" type="text" maxlength="60" placeholder="Broń (opcjonalnie, np. MCW)">
+        <input id="camoName" type="text" maxlength="60" placeholder="Nazwa kamuflażu" required>
+        <select id="camoStatus" aria-label="Status">
+          <option value="w trakcie">w trakcie</option>
+          <option value="zdobyty">zdobyty</option>
+          <option value="pominięty">pominięty</option>
+        </select>
+        <div class="actions">
+          <button type="submit" class="btn primary" id="camoSubmit">Dodaj</button>
+          <button type="button" class="btn ghost" id="camoCancel" hidden>Anuluj</button>
+        </div>
+      </form>
+
+      <div class="chips" id="camoFilter" role="group" aria-label="Filtruj według statusu">
+        <button type="button" class="chip" data-filter="all" aria-pressed="true">Wszystkie</button>
+        <button type="button" class="chip" data-filter="zdobyty" aria-pressed="false">Zdobyte</button>
+        <button type="button" class="chip" data-filter="w trakcie" aria-pressed="false">W trakcie</button>
+        <button type="button" class="chip" data-filter="pominięty" aria-pressed="false">Pominięte</button>
+      </div>
+
+      <ul class="list" id="camoList"></ul>
+      <p class="empty muted small" id="camoEmpty" hidden>Brak wpisów dla tego filtra.</p>
+    </section>
+
+    <section class="panel" aria-labelledby="dmzTitle">
+      <h2 id="dmzTitle">DMZ <span class="count" id="dmzSummary">0 / 0</span></h2>
+      <div class="bar thin"><div class="bar-fill ok" id="dmzBarFill"></div></div>
+      <ul class="list" id="dmzList"></ul>
+      <p class="empty muted small" id="dmzEmpty" hidden>Lista jest pusta — dodaj zadanie poniżej.</p>
+      <form id="dmzForm" class="inline-form" autocomplete="off">
+        <input id="dmzNew" type="text" maxlength="120" placeholder="Nowe zadanie DMZ" required>
+        <button type="submit" class="btn primary">Dodaj</button>
+      </form>
+    </section>
+
+    <section class="panel span2" aria-labelledby="dataTitle">
+      <h2 id="dataTitle">Kopia danych <span class="count">JSON</span></h2>
+      <p class="muted small" style="margin:0 0 16px">
+        Wszystko zapisuje się automatycznie w tej przeglądarce i nigdzie nie jest wysyłane.
+        Aby przenieść dane na inne urządzenie, wyeksportuj kod i wklej go tam w polu importu.
+      </p>
+      <div class="data-grid">
+        <div class="stack">
+          <h3>Eksport</h3>
+          <div class="actions">
+            <button type="button" class="btn primary" id="exportBtn">Eksportuj i kopiuj</button>
+          </div>
+          <textarea id="exportOut" readonly rows="8" placeholder="Tutaj pojawi się kod JSON do skopiowania…" spellcheck="false" aria-label="Kod JSON do skopiowania"></textarea>
+        </div>
+        <div class="stack">
+          <h3>Import</h3>
+          <textarea id="importIn" rows="8" placeholder="Wklej tutaj kod JSON z innego urządzenia…" spellcheck="false" aria-label="Kod JSON do zaimportowania"></textarea>
+          <div class="actions">
+            <button type="button" class="btn primary" id="importBtn">Importuj dane</button>
+          </div>
+          <p class="muted small" style="margin:0">Import zastąpi obecne dane na tym urządzeniu.</p>
+        </div>
+      </div>
+      <p id="dataStatus" class="status" role="status" aria-live="polite"></p>
+    </section>
+
+  </main>
+
+  <footer class="foot">Bez kont, bez logowania i bez internetu — dane nie opuszczają Twojej przeglądarki.</footer>
+</div>
+
+<noscript>
+  <p style="text-align:center;padding:16px">Ten tracker potrzebuje włączonego JavaScriptu, aby działać.</p>
+</noscript>
+
+<script>
+(() => {
+  'use strict';
+
+  const APP_ID = 'wz-resurgence-tracker';
+  const STORAGE_KEY = 'wz-resurgence-tracker:v1';
+  const MAX_LEVEL = 100;
+  const STATUSES = ['zdobyty', 'w trakcie', 'pominięty'];
+  const FILTER_LABELS = { all: 'Wszystkie', zdobyty: 'Zdobyte', 'w trakcie': 'W trakcie', pominięty: 'Pominięte' };
+  const STATUS_CLASS = { zdobyty: 's-done', 'w trakcie': 's-progress', pominięty: 's-skipped' };
+  const DEFAULT_DMZ = ['Neutral lobby', 'Free Loadout', 'DMZ Orders', 'średni plecak na poziomie 2', 'gunsmith na poziomie 10'];
+
+  /* ---------- pomocnicze ---------- */
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+  const str = (v) => (typeof v === 'string' ? v.trim() : '');
+
+  function uid() {
+    if (window.crypto && typeof window.crypto.randomUUID === 'function') return window.crypto.randomUUID();
+    return 'id-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
+  }
+
+  // polska odmiana: 1 poziom / 2 poziomy / 5 poziomów (also 12-14 -> many)
+  function plural(n, one, few, many) {
+    const abs = Math.abs(n);
+    if (abs === 1) return one;
+    const m10 = abs % 10, m100 = abs % 100;
+    if (m10 >= 2 && m10 <= 4 && !(m100 >= 12 && m100 <= 14)) return few;
+    return many;
+  }
+  const zostal = (n) => plural(n, 'Został', 'Zostały', 'Zostało');
+  const fmtNum = (n, digits = 2) => n.toLocaleString('pl-PL', { maximumFractionDigits: digits });
+
+  function fmtDate(iso) {
+    const [y, m, d] = iso.split('-').map(Number);
+    return new Date(y, m - 1, d).toLocaleDateString('pl-PL', { day: 'numeric', month: 'long', year: 'numeric' });
+  }
+
+  // pełne dni od dziś (czasu lokalnego) do podanej daty; 0 = kończy się dzisiaj
+  function daysUntil(iso) {
+    const [y, m, d] = iso.split('-').map(Number);
+    const now = new Date();
+    return Math.round((new Date(y, m - 1, d) - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 86400000);
+  }
+
+  // prawdziwa data w formacie RRRR-MM-DD (odrzuca np. 2027-13-45)
+  function isIsoDate(s) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
+    const [y, m, d] = s.split('-').map(Number);
+    const dt = new Date(y, m - 1, d);
+    return dt.getFullYear() === y && dt.getMonth() === m - 1 && dt.getDate() === d;
+  }
+
+  function parseLenient(value) {
+    const s = String(value).trim();
+    if (s === '' || s === '-' || s === '+') return null;
+    const n = Number(s);
+    return Number.isFinite(n) ? n : null;
+  }
+  const clampLevel = (n, fallback) => (Number.isFinite(n) ? Math.min(MAX_LEVEL, Math.max(0, Math.round(n))) : fallback);
+
+  /* ---------- stan i zapis ---------- */
+  const defaultState = () => ({
+    version: 1,
+    battlePass: { level: 61, endDate: '', buyThreshold: 85, bought: false },
+    camos: [
+      { id: uid(), weapon: '', camo: 'Classified Weapon', status: 'zdobyty' },
+      { id: uid(), weapon: '', camo: 'Violet Striker', status: 'zdobyty' },
+      { id: uid(), weapon: '', camo: 'Neutral Ground', status: 'pominięty' },
+      { id: uid(), weapon: '', camo: 'War Spoils', status: 'w trakcie' },
+    ],
+    dmz: DEFAULT_DMZ.map((text) => ({ id: uid(), text, done: false })),
+  });
+
+  function normalizeCamo(c) {
+    if (!c || typeof c !== 'object') return null;
+    const camo = str(c.camo);
+    if (!camo) return null;
+    return { id: str(c.id) || uid(), weapon: str(c.weapon), camo, status: STATUSES.includes(c.status) ? c.status : 'w trakcie' };
+  }
+  function normalizeDmz(x) {
+    if (!x || typeof x !== 'object') return null;
+    const text = str(x.text);
+    if (!text) return null;
+    return { id: str(x.id) || uid(), text, done: !!x.done };
+  }
+
+  // dopasowuje dowolny obiekt (z localStorage lub importu) do aktualnego kształtu danych
+  function normalize(data) {
+    const d = defaultState();
+    if (!data || typeof data !== 'object' || Array.isArray(data)) return d;
+    const bp = (data.battlePass && typeof data.battlePass === 'object') ? data.battlePass : {};
+    return {
+      version: 1,
+      battlePass: {
+        level: clampLevel(parseLenient(bp.level), d.battlePass.level),
+        endDate: (typeof bp.endDate === 'string' && isIsoDate(bp.endDate)) ? bp.endDate : '',
+        buyThreshold: clampLevel(parseLenient(bp.buyThreshold), d.battlePass.buyThreshold),
+        bought: !!bp.bought,
+      },
+      camos: Array.isArray(data.camos) ? data.camos.map(normalizeCamo).filter(Boolean) : d.camos,
+      dmz: Array.isArray(data.dmz) ? data.dmz.map(normalizeDmz).filter(Boolean) : d.dmz,
+    };
+  }
+
+  const storageOK = (() => {
+    try {
+      const k = STORAGE_KEY + ':test';
+      localStorage.setItem(k, '1');
+      localStorage.removeItem(k);
+      return true;
+    } catch (_) {
+      return false;
+    }
+  })();
+
+  function load() {
+    let raw = null;
+    try { raw = localStorage.getItem(STORAGE_KEY); } catch (_) { return defaultState(); }
+    if (!raw) return defaultState();
+    try { return normalize(JSON.parse(raw)); } catch (_) { return defaultState(); }
+  }
+
+  function buildExport() {
+    return { app: APP_ID, version: 1, exportedAt: new Date().toISOString(), ...state };
+  }
+
+  let state = load();
+  let editingId = null;
+  let camoFilter = 'all';
+
+  function save() {
+    if (storageOK) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(buildExport()));
+        el.saveIndicator.textContent = 'zapisano o ' + new Date().toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' });
+        el.saveIndicator.classList.remove('warn');
+        return;
+      } catch (_) { /* poniżej: informacja o braku zapisu */ }
+    }
+    el.saveIndicator.textContent = 'zapis niedostępny';
+    el.saveIndicator.classList.add('warn');
+  }
+
+  /* ---------- elementy ---------- */
+  const el = {
+    saveIndicator: $('saveIndicator'), storageWarn: $('storageWarn'),
+    bpLevel: $('bpLevel'), bpEnd: $('bpEnd'), bpThreshold: $('bpThreshold'), bpBought: $('bpBought'), thresholdField: $('thresholdField'),
+    bpBar: $('bpBar'), bpBarFill: $('bpBarFill'), bpCount: $('bpCount'), bpLeft: $('bpLeft'), bpPct: $('bpPct'), bpRate: $('bpRate'), bpHint: $('bpHint'),
+    camoForm: $('camoForm'), camoFormTitle: $('camoFormTitle'), camoWeapon: $('camoWeapon'), camoName: $('camoName'), camoStatus: $('camoStatus'),
+    camoSubmit: $('camoSubmit'), camoCancel: $('camoCancel'), camoSummary: $('camoSummary'), camoFilter: $('camoFilter'), camoList: $('camoList'), camoEmpty: $('camoEmpty'),
+    dmzSummary: $('dmzSummary'), dmzList: $('dmzList'), dmzEmpty: $('dmzEmpty'), dmzForm: $('dmzForm'), dmzNew: $('dmzNew'), dmzBarFill: $('dmzBarFill'),
+    exportBtn: $('exportBtn'), exportOut: $('exportOut'), importIn: $('importIn'), importBtn: $('importBtn'), dataStatus: $('dataStatus'),
+  };
+
+  /* ---------- Battle Pass ---------- */
+  function renderBP() {
+    const bp = state.battlePass;
+    el.bpLevel.value = bp.level;
+    el.bpEnd.value = bp.endDate;
+    el.bpThreshold.value = bp.buyThreshold;
+    el.bpBought.checked = bp.bought;
+    el.thresholdField.hidden = bp.bought;
+    renderBpDerived();
+  }
+
+  function renderBpDerived() {
+    const level = state.battlePass.level;
+    const pct = (level / MAX_LEVEL) * 100;
+    const left = MAX_LEVEL - level;
+    el.bpBarFill.style.width = pct + '%';
+    el.bpBarFill.classList.toggle('ok', left === 0);
+    el.bpBar.setAttribute('aria-valuenow', String(level));
+    el.bpCount.textContent = level + ' / ' + MAX_LEVEL;
+    el.bpLeft.textContent = left > 0
+      ? zostal(left) + ' ' + left + ' ' + plural(left, 'poziom', 'poziomy', 'poziomów') + ' do 100'
+      : 'Poziom 100 osiągnięty';
+    el.bpPct.textContent = Math.round(pct) + '%';
+    renderRate();
+    renderHint();
+  }
+
+  function renderRate() {
+    const level = state.battlePass.level;
+    const left = MAX_LEVEL - level;
+    const box = el.bpRate;
+    box.className = 'notice';
+    if (left <= 0) {
+      box.classList.add('ok');
+      box.innerHTML = '<strong>Pass ukończony</strong> — poziom 100 osiągnięty.';
+      return;
+    }
+    if (!state.battlePass.endDate) {
+      box.textContent = 'Ustaw datę końca sezonu, a policzę, ile poziomów dziennie trzeba robić, żeby zdążyć.';
+      return;
+    }
+    const days = daysUntil(state.battlePass.endDate);
+    if (days < 0) {
+      box.classList.add('warn');
+      box.innerHTML = '<strong>Sezon zakończył się ' + fmtDate(state.battlePass.endDate) + '</strong> ('
+        + (-days) + ' ' + plural(-days, 'dzień', 'dni', 'dni') + ' temu). Ustaw nową datę, aby policzyć tempo.';
+      return;
+    }
+    const rate = left / Math.max(days, 1);
+    const tempo = rate <= 1 ? 'Spokojne tempo' : rate <= 2.5 ? 'Umiarkowane tempo' : 'Intensywne tempo';
+    const unit = Number.isInteger(rate) ? plural(rate, 'poziom', 'poziomy', 'poziomów') : 'poziomów';
+    const when = days === 0 ? 'Sezon kończy się dzisiaj' : zostal(days) + ' ' + days + ' ' + plural(days, 'dzień', 'dni', 'dni');
+    // tygodniowe tempo ma sens tylko przy dłuższym horyzoncie
+    const weekly = days >= 3 ? ' · ok. ' + fmtNum(rate * 7, 1) + ' tygodniowo' : '';
+    box.innerHTML =
+      '<div class="rate"><span class="rate-num">' + fmtNum(rate) + '</span><span class="rate-unit">' + unit + ' dziennie</span></div>' +
+      '<div class="rate-detail">' + when + ' · ' + left + ' ' + plural(left, 'poziom', 'poziomy', 'poziomów')
+      + ' do zrobienia' + weekly + ' · ' + tempo + '</div>';
+  }
+
+  function renderHint() {
+    const bp = state.battlePass;
+    const box = el.bpHint;
+    box.className = 'notice';
+    if (bp.bought) {
+      box.classList.add('ok');
+      box.innerHTML = '<strong>Pass kupiony</strong> — nagrody odblokowują się na bieżąco po każdym kolejnym poziomie.';
+      return;
+    }
+    const toGo = bp.buyThreshold - bp.level;
+    if (toGo > 0) {
+      box.innerHTML = '<strong>Kup pass najwcześniej od poziomu ' + bp.buyThreshold + '.</strong> Za tę samą cenę odblokujesz wtedy od razu nagrody ze wszystkich '
+        + bp.buyThreshold + ' ' + plural(bp.buyThreshold, 'poziomu', 'poziomów', 'poziomów')
+        + ' — do progu ' + zostal(toGo).toLowerCase() + ' ' + toGo + ' ' + plural(toGo, 'poziom', 'poziomy', 'poziomów') + '.';
+    } else {
+      box.classList.add('ok');
+      box.innerHTML = '<strong>Dobry moment na zakup passu.</strong> Jesteś na poziomie ' + bp.level + ', czyli na progu lub powyżej ('
+        + bp.buyThreshold + ') — po zakupie od razu odblokują się nagrody za ' + bp.level + ' ' + plural(bp.level, 'poziom', 'poziomy', 'poziomów') + '.';
+    }
+  }
+
+  document.querySelectorAll('.step').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.battlePass.level = clampLevel(state.battlePass.level + Number(btn.dataset.delta), state.battlePass.level);
+      save();
+      renderBP();
+    });
+  });
+  el.bpLevel.addEventListener('input', () => {
+    const n = parseLenient(el.bpLevel.value);
+    if (n === null) return;
+    state.battlePass.level = clampLevel(n, state.battlePass.level);
+    save();
+    renderBpDerived();
+  });
+  // po opuszczeniu pola wartość wraca do zakresu 0–100 (także gdy wpisano np. 150 albo pusty tekst)
+  el.bpLevel.addEventListener('blur', () => { el.bpLevel.value = state.battlePass.level; });
+  el.bpEnd.addEventListener('input', onEndDateChange);
+  el.bpEnd.addEventListener('change', onEndDateChange);
+  function onEndDateChange() {
+    state.battlePass.endDate = el.bpEnd.value || '';
+    save();
+    renderBpDerived();
+  }
+  el.bpThreshold.addEventListener('input', () => {
+    const n = parseLenient(el.bpThreshold.value);
+    if (n === null) return;
+    state.battlePass.buyThreshold = clampLevel(n, state.battlePass.buyThreshold);
+    save();
+    renderHint();
+  });
+  el.bpThreshold.addEventListener('blur', () => { el.bpThreshold.value = state.battlePass.buyThreshold; });
+  el.bpBought.addEventListener('change', () => {
+    state.battlePass.bought = el.bpBought.checked;
+    save();
+    renderBP();
+  });
+
+  /* ---------- kamuflaże ---------- */
+  function camoRow(c) {
+    const title = c.weapon || c.camo;
+    const sub = c.weapon ? c.camo : '';
+    return '<li class="row' + (c.id === editingId ? ' editing' : '') + '" data-id="' + esc(c.id) + '">'
+      + '<div class="row-main"><div class="row-title">' + esc(title) + '</div>'
+      + (sub ? '<div class="row-sub">' + esc(sub) + '</div>' : '') + '</div>'
+      + '<span class="badge ' + STATUS_CLASS[c.status] + '">' + esc(c.status) + '</span>'
+      + '<div class="row-actions">'
+      + '<button type="button" class="btn small" data-act="edit">Edytuj</button>'
+      + '<button type="button" class="btn small danger" data-act="delete">Usuń</button></div></li>';
+  }
+
+  function renderCamos() {
+    const list = state.camos;
+    const counts = { zdobyty: 0, 'w trakcie': 0, pominięty: 0 };
+    list.forEach((c) => { counts[c.status] += 1; });
+    el.camoSummary.textContent = [
+      counts.zdobyty + ' ' + plural(counts.zdobyty, 'zdobyty', 'zdobyte', 'zdobytych'),
+      counts['w trakcie'] + ' w trakcie',
+      counts.pominięty + ' ' + plural(counts.pominięty, 'pominięty', 'pominięte', 'pominiętych'),
+    ].join(' · ');
+    el.camoFilter.querySelectorAll('.chip').forEach((chip) => {
+      const f = chip.dataset.filter;
+      chip.textContent = FILTER_LABELS[f] + ' (' + (f === 'all' ? list.length : counts[f]) + ')';
+      chip.setAttribute('aria-pressed', String(f === camoFilter));
+    });
+    const visible = list.filter((c) => camoFilter === 'all' || c.status === camoFilter);
+    el.camoList.innerHTML = visible.map(camoRow).join('');
+    el.camoEmpty.hidden = visible.length > 0;
+  }
+
+  function startEdit(id) {
+    const c = state.camos.find((x) => x.id === id);
+    if (!c) return;
+    editingId = id;
+    el.camoWeapon.value = c.weapon;
+    el.camoName.value = c.camo;
+    el.camoStatus.value = c.status;
+    el.camoFormTitle.textContent = 'Edytuj kamuflaż';
+    el.camoSubmit.textContent = 'Zapisz zmiany';
+    el.camoCancel.hidden = false;
+    el.camoForm.classList.add('editing');
+    renderCamos();
+    el.camoForm.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'nearest' });
+    el.camoWeapon.focus({ preventScroll: true });
+  }
+
+  function cancelEdit() {
+    editingId = null;
+    el.camoForm.reset();
+    el.camoFormTitle.textContent = 'Dodaj kamuflaż';
+    el.camoSubmit.textContent = 'Dodaj';
+    el.camoCancel.hidden = true;
+    el.camoForm.classList.remove('editing');
+    renderCamos();
+  }
+
+  el.camoForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const camo = el.camoName.value.trim();
+    if (!camo) { el.camoName.focus(); return; }
+    const data = { weapon: el.camoWeapon.value.trim(), camo, status: el.camoStatus.value };
+    let id = editingId;
+    if (id) {
+      const c = state.camos.find((x) => x.id === id);
+      if (c) Object.assign(c, data);
+    } else {
+      id = uid();
+      state.camos.unshift({ id, ...data });
+    }
+    // jeśli aktywny filtr ukryłby zapisany wpis, przełącz na „Wszystkie"
+    if (camoFilter !== 'all' && data.status !== camoFilter) camoFilter = 'all';
+    save();
+    cancelEdit();
+    const saved = el.camoList.querySelector('.row[data-id="' + CSS.escape(id) + '"]');
+    if (saved) saved.scrollIntoView({ behavior: 'auto', block: 'nearest' });
+  });
+  el.camoCancel.addEventListener('click', cancelEdit);
+
+  el.camoFilter.addEventListener('click', (e) => {
+    const chip = e.target.closest('.chip');
+    if (!chip) return;
+    camoFilter = chip.dataset.filter;
+    renderCamos();
+  });
+
+  el.camoList.addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-act]');
+    if (!btn) return;
+    const row = btn.closest('.row');
+    const c = state.camos.find((x) => x.id === row.dataset.id);
+    if (!c) return;
+    if (btn.dataset.act === 'edit') {
+      startEdit(c.id);
+    } else {
+      if (!confirm('Usunąć „' + (c.weapon || c.camo) + '” z listy kamuflaży?')) return;
+      state.camos = state.camos.filter((x) => x.id !== c.id);
+      if (editingId === c.id) cancelEdit();
+      save();
+      renderCamos();
+    }
+  });
+
+  /* ---------- DMZ ---------- */
+  function dmzRow(i) {
+    return '<li class="check-row' + (i.done ? ' done' : '') + '" data-id="' + esc(i.id) + '">'
+      + '<label class="check"><input type="checkbox"' + (i.done ? ' checked' : '') + '><span>' + esc(i.text) + '</span></label>'
+      + '<button type="button" class="icon-btn" data-act="delete" aria-label="Usuń zadanie" title="Usuń">×</button></li>';
+  }
+  function updateDmzSummary() {
+    const items = state.dmz;
+    const done = items.filter((i) => i.done).length;
+    el.dmzSummary.textContent = done + ' / ' + items.length;
+    el.dmzBarFill.style.width = (items.length ? (done / items.length) * 100 : 0) + '%';
+  }
+  function renderDMZ() {
+    el.dmzList.innerHTML = state.dmz.map(dmzRow).join('');
+    el.dmzEmpty.hidden = state.dmz.length > 0;
+    updateDmzSummary();
+  }
+
+  el.dmzList.addEventListener('change', (e) => {
+    const cb = e.target.closest('input[type=checkbox]');
+    if (!cb) return;
+    const row = cb.closest('.check-row');
+    const item = state.dmz.find((i) => i.id === row.dataset.id);
+    if (!item) return;
+    item.done = cb.checked;
+    row.classList.toggle('done', item.done);
+    save();
+    updateDmzSummary();
+  });
+  el.dmzList.addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-act="delete"]');
+    if (!btn) return;
+    const row = btn.closest('.check-row');
+    const item = state.dmz.find((i) => i.id === row.dataset.id);
+    if (!item) return;
+    if (!confirm('Usunąć „' + item.text + '” z listy DMZ?')) return;
+    state.dmz = state.dmz.filter((x) => x.id !== item.id);
+    save();
+    renderDMZ();
+  });
+  el.dmzForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const text = el.dmzNew.value.trim();
+    if (!text) return;
+    state.dmz.push({ id: uid(), text, done: false });
+    el.dmzNew.value = '';
+    save();
+    renderDMZ();
+    el.dmzNew.focus();
+  });
+
+  /* ---------- eksport / import ---------- */
+  let flashTimer = null;
+  function flash(msg, type) {
+    el.dataStatus.textContent = msg;
+    el.dataStatus.className = 'status ' + (type || 'ok');
+    clearTimeout(flashTimer);
+    if (type === 'ok') {
+      flashTimer = setTimeout(() => { if (el.dataStatus.textContent === msg) el.dataStatus.textContent = ''; }, 10000);
+    }
+  }
+
+  async function copyText(text) {
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(text);
+        return true;
+      }
+    } catch (_) { /* spadek na ręczne kopiowanie poniżej */ }
+    el.exportOut.focus();
+    el.exportOut.select();
+    try { return document.execCommand('copy'); } catch (_) { return false; }
+  }
+
+  el.exportOut.addEventListener('focus', () => el.exportOut.select());
+
+  el.exportBtn.addEventListener('click', async () => {
+    const json = JSON.stringify(buildExport(), null, 2);
+    el.exportOut.value = json;
+    const ok = await copyText(json);
+    flash(ok
+      ? 'Wyeksportowano i skopiowano do schowka. Wklej kod na drugim urządzeniu w polu importu.'
+      : 'Kod jest gotowy, ale schowek jest niedostępny — zaznacz cały tekst w polu i skopiuj go ręcznie (Ctrl+C).', ok ? 'ok' : 'warn');
+  });
+
+  el.importBtn.addEventListener('click', () => {
+    const raw = el.importIn.value.trim();
+    if (!raw) { flash('Wklej najpierw kod JSON do zaimportowania.', 'warn'); el.importIn.focus(); return; }
+    let obj;
+    try { obj = JSON.parse(raw); } catch (_) {
+      flash('To nie jest poprawny JSON — skopiuj cały kod od { do } i spróbuj ponownie.', 'err');
+      return;
+    }
+    const looksRight = obj && typeof obj === 'object' && !Array.isArray(obj)
+      && (obj.app === APP_ID || 'battlePass' in obj || 'camos' in obj || 'dmz' in obj);
+    if (!looksRight) { flash('To nie wygląda na kod z tego trackera — brakuje danych Battle Pass, kamuflaży i DMZ.', 'err'); return; }
+    if (!confirm('Import zastąpi obecne dane na tym urządzeniu. Kontynuować?')) return;
+    state = normalize(obj);
+    save();
+    cancelEdit();
+    renderAll();
+    el.importIn.value = '';
+    flash('Zaimportowano: poziom ' + state.battlePass.level + ', ' + state.camos.length + ' '
+      + plural(state.camos.length, 'kamuflaż', 'kamuflaże', 'kamuflażów') + ', ' + state.dmz.length + ' '
+      + plural(state.dmz.length, 'zadanie', 'zadania', 'zadań') + ' DMZ.', 'ok');
+  });
+
+  /* ---------- start ---------- */
+  function renderAll() { renderBP(); renderCamos(); renderDMZ(); }
+
+  window.addEventListener('storage', (e) => {
+    if (e.key !== STORAGE_KEY && e.key !== null) return;
+    state = load();
+    cancelEdit();
+    renderAll();
+  });
+
+  if (!storageOK) {
+    el.storageWarn.hidden = false;
+    el.saveIndicator.textContent = 'zapis niedostępny';
+    el.saveIndicator.classList.add('warn');
+  }
+  renderAll();
+})();
+</script>
+</body>
+</html>
